@@ -79,3 +79,58 @@ Flutterのコードに加えて、以下のOSネイティブ側の設定と実�
 3. Flutter側でのコアロジック実装（カメラ制御、輝度制御、タイマーループ、黒画面UI）。
 4. iOS / Android それぞれのホームウィジェット実装（ネイティブコード）。
 5. ウィジェットからFlutterへの連携（起動検知処理）の統合。
+
+---
+
+## 実装済みの構成
+
+本リポジトリには上記仕様に沿った実装が含まれています。主なファイルは以下の通りです。
+
+### Flutter (`lib/`)
+| ファイル | 役割 |
+| --- | --- |
+| `lib/main.dart` | アプリのエントリポイント（`MaterialApp`）。 |
+| `lib/recording_state.dart` | 状態遷移を表す `RecordingState`（initializing / waiting / recording / error）。 |
+| `lib/recorder_controller.dart` | 録画ループの中核ロジック（権限・カメラ初期化・Wakelock・輝度0.0・トーチ・タイマー・録画開始/停止）。 |
+| `lib/recorder_screen.dart` | 全画面の黒画面UI、`GestureDetector` によるタップ検知、`home_widget` 起動連携、ライフサイクル処理。 |
+
+### Android (`android/`)
+- `AndroidManifest.xml`: `CAMERA` / `RECORD_AUDIO` / `FLASHLIGHT` 権限、ディープリンク、ウィジェット receiver。
+- `RecLauncherWidgetProvider.kt`: `AppWidgetProvider` 実装。タップで `MainActivity` を起動する `PendingIntent`。
+- `res/layout/rec_launcher_widget.xml` ほか: ウィジェットのレイアウト・設定 (`xml/rec_launcher_widget_info.xml`)。
+
+### iOS (`ios/`)
+- `Runner/Info.plist`: `NSCameraUsageDescription` / `NSMicrophoneUsageDescription`、URLスキーム `sctlightrec`。
+- `RecWidget/RecWidget.swift`: WidgetKit + SwiftUI の起動用ウィジェット。`widgetURL` で `sctlightrec://record` を開く。
+
+---
+
+## セットアップと実行
+
+このリポジトリはコアソースを含みますが、Flutter が生成する定型ファイル（Gradle Wrapper、`Runner.xcodeproj` など）は含みません。以下の手順で完成させてください。
+
+```bash
+# 1. 既存ソースを保持したまま不足するプラットフォーム定型を生成する
+flutter create --org com.example --project-name sct_light_rec .
+
+# 2. 依存関係を取得
+flutter pub get
+
+# 3. 実機で実行（暗転・トーチ・録画は実機必須）
+flutter run
+```
+
+### iOS ウィジェットの追加手順
+`ios/RecWidget/` の Swift ソースは用意済みですが、Widget Extension ターゲットは Xcode 上で追加する必要があります。
+
+1. Xcode で `ios/Runner.xcworkspace` を開く。
+2. `File > New > Target… > Widget Extension` を追加（名称は `RecWidget`）。
+3. 生成された雛形を `ios/RecWidget/RecWidget.swift` の内容で置き換える。
+4. `sctlightrec://` の URL スキームは `Runner/Info.plist` に設定済み。
+
+### テスト
+```bash
+flutter test
+```
+
+> 注意: 本アプリはカメラ・トーチ・輝度制御を伴うため、シミュレータ／エミュレータではなく実機での動作確認を推奨します。

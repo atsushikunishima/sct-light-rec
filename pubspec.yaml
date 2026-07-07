@@ -1,0 +1,31 @@
+name: sct_light_rec
+description: ホーム画面ウィジェットから起動し、画面を暗転させた状態で待機後、自動録画するアプリ。
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # カメラのプレビュー・録画・トーチ制御
+  camera: ^0.11.0+2
+  # 画面輝度を最小に固定
+  screen_brightness: ^1.0.1
+  # 自動スリープ防止
+  wakelock_plus: ^1.2.8
+  # ウィジェットからの起動検知とデータ受け渡し
+  home_widget: ^0.7.0
+  # カメラ・マイク権限リクエスト
+  permission_handler: ^11.3.1
+  # 保存先ディレクトリ取得
+  path_provider: ^2.1.4
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
